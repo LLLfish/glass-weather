@@ -6,7 +6,7 @@ using static GlassWeather.Core.Providers.ProviderData;
 namespace GlassWeather.Core;
 
 // MinutelyRequested / MinutelyFailed: whether minutely precipitation was asked for and the request failed
-// (the service remembers locations without minutely data, service.js minutely-na.json)
+// (the service remembers locations without minutely data, minutely-na.json)
 public sealed record WeatherBatch(IReadOnlyList<JsonElement> Sources, int TzOffset, double? Elevation,
     JsonElement Air, JsonElement Minutely, IReadOnlyList<string> Errors, bool MinutelyRequested = false, bool MinutelyFailed = false);
 
@@ -115,7 +115,7 @@ public sealed class WeatherClient
         }
     }
 
-    // The other API platforms, one model-like vote each (service.js apiForecasts). The caller leaves Tomorrow.io's key out
+    // The other API platforms, one model-like vote each. The caller leaves Tomorrow.io's key out
     // while its last answer is younger than Tomorrow.MinIntervalMinutes (free quota).
     private Task<JsonElement>[] ApiForecasts(ApiKeys? keys, Coordinates loc, int tzOffset, long now, CancellationToken token)
     {

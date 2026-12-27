@@ -1,4 +1,6 @@
 using System.Net;
+using System.Runtime.CompilerServices;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using GlassWeather.Core.Fusion;
 using GlassWeather.Core.Providers;
@@ -7,6 +9,11 @@ using static GlassWeather.Core.WeatherJson;
 
 namespace GlassWeather.Core.Tests;
 
+/// <summary>
+/// The engine's recorded results (tests/golden/weather.json): 77 scenarios, inputs and expected values. They were first made
+/// by the Node reference engine this one was ported from (removed 2026-12-28; its last commit is ec24418) and now guard
+/// against unintended changes. After an intended one, run UpdateGolden and read the diff (native/README.md).
+/// </summary>
 public sealed class GoldenTests
 {
     private static readonly long Now = DateTimeOffset.Parse("2026-11-19T06:00:00Z").ToUnixTimeMilliseconds();
@@ -19,17 +26,53 @@ public sealed class GoldenTests
 
     [Theory]
     [MemberData(nameof(Scenarios))]
-    public async Task MatchesNode(int index, string scenario)
+    public async Task MatchesGolden(int index, string scenario)
     {
         foreach (var call in Cases[index].Get("calls").Rows())
         {
-            var args = call.Get("inputs").Rows().Select(input => input.Text("fixture") is { } fixture
-                ? Read("fixtures", fixture) : input.GetProperty("value")).ToArray();
-            var operation = call.GetProperty("operation").GetString()!;
-            var result = await Replay(operation, args);
-            AssertJson(call.GetProperty("expected"), result, scenario + " / " + operation);
+            var result = await Replay(call);
+            AssertJson(call.GetProperty("expected"), result, scenario + " / " + call.Text("operation"));
         }
     }
+
+    /// <summary>Writes the engine's present results into the source file, only when GLASSWEATHER_UPDATE_GOLDEN is 1. A call
+    /// that still matches keeps its line, so the diff shows exactly what changed.</summary>
+    [Fact]
+    public async Task UpdateGolden()
+    {
+        if (Environment.GetEnvironmentVariable("GLASSWEATHER_UPDATE_GOLDEN") != "1") return;
+        var path = GoldenSource();
+        var text = await File.ReadAllTextAsync(path);
+        var lines = text.Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (!lines[i].StartsWith("      {\"operation\":", StringComparison.Ordinal)) continue;
+            var end = lines[i].LastIndexOf('}') + 1;
+            using var call = JsonDocument.Parse(lines[i][..end].Trim());
+            lines[i] = Renew(lines[i], end, call.RootElement, await Replay(call.RootElement));
+        }
+        var renewed = string.Join('\n', lines);
+        if (renewed != text) await File.WriteAllTextAsync(path, renewed);
+    }
+
+    private static string Renew(string line, int end, JsonElement call, JsonElement result)
+    {
+        var expected = call.GetProperty("expected");
+        try { AssertJson(expected, result, ""); return line; }
+        catch (Xunit.Sdk.XunitException) { }
+        // "expected" is the last property: its text runs up to the call's closing brace
+        var start = end - 1 - expected.GetRawText().Length;
+        return line[..start] + JsonSerializer.Serialize(result, GoldenJson) + line[(end - 1)..];
+    }
+
+    private static readonly JsonSerializerOptions GoldenJson = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    private static string GoldenSource([CallerFilePath] string here = "") =>
+        Path.Combine(Path.GetDirectoryName(here)!, "..", "golden", "weather.json");
+
+    private static Task<JsonElement> Replay(JsonElement call) => Replay(call.GetProperty("operation").GetString()!,
+        call.Get("inputs").Rows().Select(input => input.Text("fixture") is { } fixture
+            ? Read("fixtures", fixture) : input.GetProperty("value")).ToArray());
 
     private static async Task<JsonElement> Replay(string op, JsonElement[] a)
     {

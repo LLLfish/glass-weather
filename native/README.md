@@ -8,10 +8,9 @@
 | `src/GlassWeather.Core.Cli` | 打印某个坐标的各源读数和融合结果（`--json`；环境变量 `QWEATHER_HOST`/`QWEATHER_KEY` 启用和风） |
 | `src/GlassWeather.Widget` | 液态玻璃卡片、托盘、桌面层级、系统拖动；着色器在 `Shaders/Glass.hlsl` |
 | `src/GlassWeather.Settings` | 左侧导航分页设置窗口（`Pages/`，`SettingsTheme.xaml` 是它的全部样式） |
-| `tests/GlassWeather.Core.Tests` | 与 Node 参考引擎逐字段对照、配置和密钥、缓存和调度测试 |
+| `tests/GlassWeather.Core.Tests` | 引擎结果与记录的对照数据逐字段比较、数据源请求、配置和密钥、缓存和调度测试 |
 | `tools/install.ps1` | 开发用：发布并安装到 `%LOCALAPPDATA%\Programs\GlassWeather.Native`，重启小组件（不经过安装包，不会自动更新） |
 | `tools/release.ps1` | 用 Velopack 打包安装包、免安装 zip 和更新包；加 `-Publish` 打标签并发布 GitHub Release（见下文「发布新版本」） |
-| `tools/golden/make-golden.js` | 用 `src/core`（Node 参考引擎）生成对照数据 |
 | `tools/settings-shot` | 把设置窗口整页渲染成 PNG，支持 `--page=locations\|sources\|appearance\|general\|about`、`--lang=<代码>`、`--click=<按钮的文案键>`（先点这个按钮）和 `--scale=2`（200% 清晰度） |
 | `tools/widget-preview.mjs` | 生成 `--preview` 用的演示天气 |
 
@@ -31,7 +30,7 @@ powershell -ExecutionPolicy Bypass -File native/tools/install.ps1
 
 版本号只在 `native/Directory.Build.props` 的 `<Version>` 里设置，按语义化版本 `主.次.修订`：只修问题升修订号，加功能或改配置格式升次版本号。
 
-1. 改 `native/Directory.Build.props` 和根目录 `package.json` 的版本号（两处必须一致），在 `CHANGELOG.md` 顶部加 `## <版本> - <日期>` 一节，提交并推送到 `main`。
+1. 改 `native/Directory.Build.props` 的版本号，在 `CHANGELOG.md` 顶部加 `## <版本> - <日期>` 一节，提交并推送到 `main`。
 2. `powershell -ExecutionPolicy Bypass -File native/tools/release.ps1 -Publish`：跑测试，自带运行时发布两个程序，用 [Velopack](https://velopack.io)（`vpk`，`dotnet tool install -g vpk --version <Velopack 包的版本>`）打包，打标签 `v<版本>`，再用 `gh` 发布 Release，CHANGELOG 里这一节就是发布说明。
 
 产物在 `native/dist/release/vpk/`，全部上传到 Release：
@@ -81,23 +80,23 @@ $env:GLASSWEATHER_UPDATE_FEED = (Resolve-Path native/dist/test/vpk).Path
 
 `-Test` 用包名 `GlassWeatherTest`、标题「Glass Weather Test」，系统卸载项和开始菜单快捷方式都和正式版分开；`GLASSWEATHER_PROFILE` 换掉默认配置目录（实例通道也随之分开，可以和自己的小组件同时运行）；`GLASSWEATHER_UPDATE_FEED` 让更新从本地文件夹读取。装好的 0.3.0 一分钟后发现 0.3.1。开机自启的注册表值和正式版同名，测试时不要在设置里开关它。
 
-## 与 Node 参考引擎对照
+## 修改天气引擎
 
-`src/core` 是融合引擎的 Node 版本，回测和规则都先在它上面改，C# 引擎以它为准。`priors.json` 由 C# 在运行时直接读取。
-Node 引擎或权重改动并提交后，重新生成对照数据再跑测试：
+直接改 `src/GlassWeather.Core`。参数在 `Fusion/priors.json`，只按回测结果改（见 [docs/README.md](../docs/README.md)）。
 
-```powershell
-node native/tools/golden/make-golden.js
-dotnet test native/GlassWeather.sln -c Release
-```
+`tests/golden/weather.json` 记录了 77 组输入和引擎应有的结果（数值误差 ≤ 1e-9），用来发现无意的变化。改动后先跑测试：
 
-权重实验还没提交时，对照测试会因为工作区里的 `priors.json` 不同而失败，这是预期的。可以单独生成工作区的对照数据：
+- 本来不该改变结果，对照测试却失败：是引擎改错了，不要更新对照数据。
+- 有意改变结果：更新对照数据，**逐条看差异**，确认每一处都是想要的，再和引擎改动一起提交：
 
 ```powershell
-$golden = Join-Path $env:TEMP 'working-golden'
-node native/tools/golden/make-golden.js "--out=$golden/weather.json"
-dotnet test native/tests/GlassWeather.Core.Tests -c Release "-p:WeatherGoldenDirectory=$golden"
+$env:GLASSWEATHER_UPDATE_GOLDEN = '1'
+dotnet test native/tests/GlassWeather.Core.Tests -c Release --filter "FullyQualifiedName~UpdateGolden"
+Remove-Item Env:GLASSWEATHER_UPDATE_GOLDEN
+git diff --stat native/tests/golden
 ```
+
+只有结果变了的那几行会改写。对照数据只说明「和以前一样」，不说明「对」：新规则要另写测试，直接断言应有的结果。
 
 ## 试运行（隔离配置）
 

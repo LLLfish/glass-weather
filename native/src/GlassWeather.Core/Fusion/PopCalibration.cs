@@ -3,12 +3,12 @@ using static GlassWeather.Core.WeatherJson;
 
 namespace GlassWeather.Core.Fusion;
 
-// Local calibration of hourly precipitation probability, a one-to-one port of src/core/fusion/popcal.js
+// Local calibration of hourly precipitation probability
 // (docs/backtest-3.md section 9). Every source's pop is too high almost everywhere; each place learns at its learning
 // airport how often it actually rained when a source said p %, and moves the source's p accordingly. Parameters:
 // priors.json `popCal`.
 //
-// The state lives in the same per-airport store as the temperature bias (bias.js createState): `popPending`,
+// The state lives in the same per-airport store as the temperature bias (BiasCorrection.CreateState): `popPending`,
 // `popTable`, `popGate`, and `obs[hour].wet` (0/1, from all reports within (hour − 55 min, hour + 5 min]).
 //
 // Keys: source × lead (bias.leadHours bins) × probability bin (popCal.binEdges, in %: [0], (0, 10], (10, 20] … (90, 100]).
@@ -19,7 +19,7 @@ namespace GlassWeather.Core.Fusion;
 //     (a sample older than t is added with weight α·(1−α)^((t − s)/1 h) instead)
 //     α = 1/(memoryDays·24);  n = den(now)/α  (the decayed number of samples)
 // Applied: p' = clamp(p − k·100·(num/den)·n/(n+n0)·freshness, 0, 100), k = popCal.k0 within maxStationKm (no distance
-// or height decay: the bias is the model's, not the airport's). Gate per lead, like bias.js: the decaying Brier score
+// or height decay: the bias is the model's, not the airport's). Gate per lead, like BiasCorrection: the decaying Brier score
 // of the equal-weight mean of the sources that have a weight, raw vs corrected-as-issued; the correction is used only
 // while it is better.
 // Learning changes how likely precipitation is, never whether a source mentions it: an hour for which no weighted source gives a
@@ -100,7 +100,7 @@ public sealed class PopCalibration
     public double Shrink(double distKm) => distKm <= Parameters.MaxStationKm ? Parameters.K0 : 0;
 
     // Calibrated value of src's p (%) valid at t, issued hoursAhead before, at a spot with learning stations `learn`.
-    // Several stations combine like bias.js (k-weighted mean, scaled by Σk²/Σk). Returns the shift subtracted, n and
+    // Several stations combine like in BiasCorrection (k-weighted mean, scaled by Σk²/Σk). Returns the shift subtracted, n and
     // status: 'active' | 'learning' | 'none' | 'off' (beyond popCal.maxLeadHours).
     public PopValue CorrectionFor(IReadOnlyList<BiasLearn>? learn, string src, double? p, double hoursAhead, long? now)
     {

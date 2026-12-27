@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Calibrate the "current conditions" weights from real data (evidence for src/core/fusion/priors.js).
+"""Calibrate the "current conditions" weights from real data (evidence for native/src/GlassWeather.Core/Fusion/priors.json).
 
 Measures, at the current hour:
   1. how wrong each model is vs airport METARs (Open-Meteo Historical Forecast API = first hours of each run),

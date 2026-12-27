@@ -4,7 +4,7 @@
 >
 > **现状（2026-11-20）**：原生版已经是唯一的版本。Electron 版（`src/main.js`、`src/renderer/`、`src/settings/`、`src/config.js` 等）、
 > 原型 `native/spikes/` 和各阶段报告 `native/progress/` 都已删除；本文提到它们的地方，要看原文请到提交 `c30fc17` 之前的历史里找
-> （例如 `git show c30fc17:src/renderer/app.js`）。仍然保留的是 `src/core/`（Node 参考引擎）和 `test/`。
+> （例如 `git show c30fc17:src/renderer/app.js`）。当时保留的 `src/core/`（Node 参考引擎）和 `test/` 也已在 2026-12-28 删除，原文在提交 `ec24418`；4.9 节和第 9 节的对照流程不再适用。
 > 着色器现在在 `src/GlassWeather.Widget/Shaders/Glass.hlsl`，安装用 `tools/install.ps1`。
 
 写于 2026-11-19，作者是 Claude（总设计）。接手的人或代理（Codex 等）**先通读本文**，再读：
@@ -437,3 +437,4 @@ Node 参考引擎已按 [plan-b-local.md](../docs/plan-b-local.md) 和 [backtest
 | 2026-12-23 | Claude | 本地学习不再把「没有一个有权重的来源提到降水」的小时从 0 % 往上修（`PopCalibration.ApplyToSources` / `popcal.js`）；投票规则不变 | 乌鲁木齐 25 小时里 16 个晴、阴的小时画成了雪。回测 #11（docs/backtest-11.md）：这种小时真有雨雪的只占 0.1 %，Brier 各大洲都没有变差。同时试了所有类别共用的「先种类、再取中间」投票，雷雨和雾变差，不采用。C# 384/384 |
 | 2026-12-23 | Claude | 逐小时和 7 日预报的图标只看投票，去掉「概率 ≥ 20 % 就画雨雪」（`ForecastIcon`），取代 2026-11-22 的规则；概率仍从 20 % 起显示数字；版本 0.4.1 | 用户决定：不靠调门槛。2026-12-07 至 22 日、79 个机场的重放：逐小时有没有雨雪的正确率 86.7 % → 90.5 %，误报 13626 → 7808，漏报 1852 → 3210（docs/backtest-11.md C） |
 | 2026-12-23 | Claude | 天气预警可以点开发布页面（`AlertService.PageOf`，`WeatherAlert.Web`，`alert-sources.json` 的 `page`）；预警区块悬停压下、点击有波纹（`CardState.Press` / `Ripple`，`Glass.hlsl` 的 `Pressed`，`CardPainter.DrawPressed`）；鼠标离开时若卡片已被别的窗口盖住，清除悬停状态 | 用户要求。规则见 docs/alerts.md 和 design/foundations.md 1.2。静止时画面与 0.4.1 逐像素一致；真实鼠标 15 项通过。版本 0.4.2 |
+| 2026-12-28 | Claude | 删除 Node 参考引擎（`src/core/`、`test/`、`package.json`、`tools/fuse-cli.js`、`native/tools/golden/`），以后引擎只改 C#。`priors.json` 移到 `Core/Fusion/`，数据源样本移到 `native/tests/fixtures/`；对照数据保留，改由 `GoldenTests.UpdateGolden` 更新；补 `ProviderRequestTests`（Node 端 `providers-net` 的 3 项） | 用户决定：移植早已完成，每次改引擎要写两遍。算法没有改动，对照数据的 77 组结果不变。C# 389/389 |

@@ -4,7 +4,7 @@
 
 > 运行时间：2026-11-20。脚本：[`tools/backtest2/fetch.py`](../tools/backtest2/fetch.py)（选站和下载）、[`tools/backtest2/analyze.py`](../tools/backtest2/analyze.py)（六个问题）。
 > 复现：`python tools/backtest2/fetch.py && python tools/backtest2/analyze.py`。原始数据缓存在 `debug/bt2-cache/`，结果写到 `debug/backtest2.json`。
-> 对应 [plan-b-local.md](plan-b-local.md) 第 4 节。参数已写进 [`priors.json`](../src/core/fusion/priors.json)。
+> 对应 [plan-b-local.md](plan-b-local.md) 第 4 节。参数已写进 [`priors.json`](../native/src/GlassWeather.Core/Fusion/priors.json)。
 
 ## 一句话结论
 

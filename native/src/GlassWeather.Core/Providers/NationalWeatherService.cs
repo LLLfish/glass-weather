@@ -45,7 +45,7 @@ public sealed class NationalWeatherService(IWeatherHttp http)
         ForecastCategories.FirstOrDefault(e => Regex.IsMatch(text ?? "", e.Pattern,
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)).Category ?? "partly";
 
-    // nws.js shortForecastToDetail: tornado, hail (with thunder: thunder with hail), smoke, wind words
+    // tornado, hail (with thunder: thunder with hail), smoke, wind words
     public static string? ForecastDetail(string? text)
     {
         bool Has(string pattern) => Regex.IsMatch(text ?? "", pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);

@@ -8,7 +8,6 @@ using static GlassWeather.Core.Providers.ProviderData;
 namespace GlassWeather.Core.Providers;
 
 // WeatherAPI.com (free plan): one forecast.json request gives current, hourly and daily (3 days on the free plan).
-// Port of src/core/providers/weatherapi.js.
 public sealed partial class WeatherApi(IWeatherHttp http)
 {
     public const string Label = "WeatherAPI.com";

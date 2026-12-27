@@ -4,10 +4,10 @@ using static GlassWeather.Core.WeatherJson;
 
 namespace GlassWeather.Core.Fusion;
 
-// Local bias correction, a one-to-one port of src/core/fusion/bias.js (docs/plan-b-local.md section 3). Every place
+// Local bias correction (docs/plan-b-local.md section 3). Every place
 // learns, from the nearest airport's measurements, how far each source's forecasts are off there, and subtracts it.
-// Parameters: priors.json `bias` (backtest #2, docs/backtest-2.md). The state is plain JSON with the same shape as the
-// Node state, so a store file can be read by either engine.
+// Parameters: priors.json `bias` (backtest #2, docs/backtest-2.md). The state is plain JSON,
+// one store file per airport.
 //
 // One state per learning airport ("station"). The forecasts recorded into it are the forecasts AT THE STATION'S
 // position, never the user's spot: the gap between the user's spot and the airport is real local climate, not a model
@@ -63,7 +63,7 @@ public sealed class BiasPending
     public bool Done { get; set; }
 }
 
-// precipitation-probability calibration (PopCalibration.cs, popcal.js): a cell decays with time; T is its clock
+// precipitation-probability calibration (PopCalibration.cs): a cell decays with time; T is its clock
 public sealed class PopCell
 {
     public double Num { get; set; }
@@ -84,7 +84,7 @@ public sealed class PopPending
 
 public sealed class BiasState
 {
-    public int V { get; set; } = 1;   // 2: CreateState and FromJson (bias.js migrate)
+    public int V { get; set; } = 1;   // 2: CreateState; FromJson brings older stores up to it
     public BiasStation Station { get; set; } = new();
     public long? Created { get; set; }
     public List<BiasPending> Pending { get; set; } = [];
@@ -196,7 +196,7 @@ public sealed class BiasCorrection
     // (stores written before it existed) and calls without now count as fresh.
     public double Freshness(BiasCell? c, long? now) => Freshness(c?.T, now, b.MemoryDays);
 
-    // freshness of anything whose newest sample is at t (popcal.js uses it with its own memoryDays)
+    // freshness of anything whose newest sample is at t (PopCalibration uses it with its own memoryDays)
     public double Freshness(long? newest, long? now, double memoryDays)
     {
         if (newest is not { } t || now is not { } at || b.StaleDays is not { } staleDays) return 1;

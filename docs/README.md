@@ -13,7 +13,7 @@
 5. **融合**：预报等权，同一上游合计一票，按本地成绩微调气温权重；稳健剔除离群值；"现在"里的实测算一票，按高差换算。
 6. **卡片**：逐小时降水 ≥ 50% 的权重说下才画雨，逐日 ≥ 70%；全天的雪量等级按 24 小时累计量定，雨按最强一小时；「今天」只算此刻到午夜；图标只看投票，降水概率（≥ 20% 时显示）只是数字，不改变图标。
 
-参数都在 [`src/core/fusion/priors.json`](../src/core/fusion/priors.json)，每个参数旁边写着出自哪次回测。
+参数都在 [`priors.json`](../native/src/GlassWeather.Core/Fusion/priors.json)，每个参数旁边写着出自哪次回测。
 
 ## 现行
 
@@ -52,6 +52,10 @@
 | [data-sources.md](data-sources.md) | 各国官方平台能否使用（2026-11-19 的调研） |
 | [station-sources.md](station-sources.md) | 非机场测站能否用来学习：建议用 GHCNh，**尚未实施** |
 | [native-rewrite-research.md](native-rewrite-research.md) | 为什么改写成原生程序、成熟软件怎么做 |
+
+## 文档里的 `src/core/*.js`
+
+引擎原来有一份 Node 参考版（`src/core/`、`test/`），规则先在它上面改，再移植到 C#。2026-12-28 起只有 C# 引擎（`native/src/GlassWeather.Core`），Node 版已删除。回测记录和脚本注释里的旧文件名对应：`fuse.js` → `Fusion/WeatherFusion.cs`，`priors.js` → `Fusion/FusionPriors.cs`，`bias.js` → `Fusion/BiasCorrection.cs`，`popcal.js` → `Fusion/PopCalibration.cs`，`today.js` → `Fusion/Today.cs`，`codes.js` → `WeatherCodes.cs`，`metar.js` → `Providers/Metar.cs`。要看原文：`git show ec24418:src/core/<文件>`。
 
 ## 已删除的历史计划
 

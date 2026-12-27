@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace GlassWeather.Core.Fusion;
 
-/// <summary>priors.json `bias` section (src/core/fusion/priors.json, schema 2; docs/backtest-2.md).</summary>
+/// <summary>priors.json `bias` section (schema 2; docs/backtest-2.md).</summary>
 public sealed record BiasParameters(IReadOnlyList<string> Fields, IReadOnlyList<int> LeadHours, double MaxLeadHours,
     double SegmentHours, double MemoryDays, double N0, double K0, double? DistanceKm, double? HeightM, double MaxStationKm,
     int MaxStations, double GateMemoryDays, double GateMinSamples, double KeepDays, double? StaleDays = null,
@@ -21,9 +21,20 @@ public sealed record PrecipCallParameters(double HourlyWetShare, double DailyWet
     public static PrecipCallParameters Old { get; } = new(0.4, 0.4, null, 20);
 }
 
+/// <summary>
+/// The fusion weights. Every tunable number lives in priors.json next to this file, with the backtest it comes from; this
+/// class reads it and holds the formulas (docs/current-weights.md).
+/// Forecasts (hourly, daily): one vote per independent forecast, except forecast.perSource; hand-tuned weights were 15–20 %
+/// worse than equal ones (docs/backtest-2026-11-19.md).
+/// Current conditions: with current.obsWeighting 'vote' a measurement counts like one forecast (docs/backtest-2.md). With
+/// 'variance', the models' equal-weight mean has error variance var·(rho + (1−rho)/n) for n model families; an observation
+/// d km away, Δz m higher or lower and a minutes old has σo² = s0 + c·√d + (½·lapse·Δz)² [temperature only] + k·a and gets
+/// the weight W_models·(σm² − c)/(σo² − c), c = ρ·σm·σo. ρ (current.obsModelCorr) is the correlation of the two errors: a
+/// place has a local character that neither a nearby station nor the models capture.
+/// </summary>
 public sealed class FusionPriors
 {
-    // an observation may outweigh the models at most 20:1 (share ≤ 95 %), priors.js MAX_OBS_RATIO
+    // an observation may outweigh the models at most 20:1 (share ≤ 95 %)
     private const double MaxObservationRatio = 20;
     private readonly JsonElement forecast;
     private readonly JsonElement current;
@@ -39,7 +50,7 @@ public sealed class FusionPriors
         observationCorrelation = current.Get("obsModelCorr");
         Lapse = current.GetProperty("lapseCPerM").GetDouble();
         MaxObservationAge = current.GetProperty("maxObsAgeMin").GetDouble();
-        // priors.js OBS_WEIGHTING: 'vote' or 'variance' (the default when the file does not say)
+        // 'vote' or 'variance' (the default when the file does not say)
         ObservationWeighting = current.NonEmpty("obsWeighting") ?? "variance";
         DefaultForecastWeight = forecast.GetProperty("default").GetDouble();
         var b = root.Get("bias");
@@ -101,7 +112,7 @@ public sealed class FusionPriors
             + heightError * heightError + model.GetProperty("k").GetDouble() * Math.Max(0, age);
     }
 
-    // priors.js obsToModelRatio: weight of one observation relative to the total model weight,
+    // weight of one observation relative to the total model weight,
     // (σm² − c) / (σo² − c) with c = ρ·σm·σo; 0 when the observation adds nothing
     internal double ObservationToModelRatio(string field, double modelVariance, double observationVariance)
     {

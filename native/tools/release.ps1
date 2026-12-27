@@ -27,9 +27,6 @@ $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
 if (!(Get-Command vpk -ErrorAction SilentlyContinue)) { throw 'vpk not found: dotnet tool install -g vpk' }
 $tag = "v$version"
 if (!$Test) {
-$pkgVersion = (Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
-if ($pkgVersion -ne $version) { throw "package.json says $pkgVersion, Directory.Build.props says ${version}: bump both" }
-
 # release notes: the CHANGELOG section of this version, up to the next "## "
 $changelog = Get-Content -LiteralPath (Join-Path $root 'CHANGELOG.md') -Encoding UTF8
 $start = -1

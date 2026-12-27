@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace GlassWeather.Core.Fusion;
 
 /// <summary>
-/// today.js: today's row says what is still to come, not what the day was. Its category and precipitation probability come
+/// Today's row says what is still to come, not what the day was. Its category and precipitation probability come
 /// from the hours between now and local midnight; max and min stay those of the whole day (docs/backtest-10.md).
 /// </summary>
 public static class Today

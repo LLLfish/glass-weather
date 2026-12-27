@@ -10,7 +10,7 @@ Electron 版已经删除，原生版是唯一的版本。
 
 ## 硬性规则
 
-- 引擎改动的顺序：先改 `src/core/`（Node 参考引擎）和 `test/` 并提交，再把 `native/tools/golden/BASELINE` 改成那个提交、重新生成对照数据，最后移植到 C#。`src/core/fusion/priors.json` 里的参数只按回测结果改（见 `docs/README.md`）。
+- 天气引擎只有 C# 一份（`native/src/GlassWeather.Core`），直接改。新规则要写测试直接断言应有的结果。对照数据 `native/tests/golden/weather.json` 只在有意改变结果时更新，逐条看过差异再提交，不能为了让测试通过而更新（步骤见 `native/README.md`「修改天气引擎」）。`Fusion/priors.json` 里的参数只按回测结果改（见 `docs/README.md`）。
 - 工作区里有别人未提交的改动：不要 stash、reset、checkout 或切换分支；提交时只提交自己在 `native/` 下改的文件。
 - 测试运行一律加 `--profile=<临时目录>`，不碰 `%APPDATA%\glass-weather` 里的真实数据、开机自启、快捷方式和热键。
 - 会动鼠标、按 Win+D 或弹窗的测试：先告诉用户，用户在全屏程序或游戏里时不跑；每次按下鼠标前，先确认光标下面是被测窗口。
@@ -37,7 +37,7 @@ Electron 版已经删除，原生版是唯一的版本。
 
 1. **禁止硬编码界面文案**：`GlassWeather.Settings` 与 `GlassWeather.Widget` 一律通过 `Tr.T(...)` / `Tr.Plural(...)` / `Tr.Maybe(...)` 取词（`StringsTests.InterfaceCodeHasNoChineseText` 会拦截硬编码中文）。
 2. **8 份语言表与 `_context.json` 同步更新**：新增键必须同时写入 `native/src/GlassWeather.Core/Text/strings/{zh-Hans,zh-Hant,en,ja,ko,de,fr,es}.json` 及 `_context.json`（标明 UI 位置和占位符），并保持按键名排序。`StringsTests` 会强制校验键集一致、占位符一致、无多余未用键、`_context.json` 同步。
-3. **引擎/校验错误统一经 `EngineText.Error(...)` 映射**：引擎内部保持中文错误信息以便与 Node 对照测试，但展示给用户前必须经 `EngineText.Error(...)` 映射为 `err.*` 字符串键，并在 `StringsTests.EngineTextCoversKnownErrorsWithoutLeakingChinese` 补测。
+3. **引擎/校验错误统一经 `EngineText.Error(...)` 映射**：引擎内部保持中文错误信息（对照数据和缓存里都有），但展示给用户前必须经 `EngineText.Error(...)` 映射为 `err.*` 字符串键，并在 `StringsTests.EngineTextCoversKnownErrorsWithoutLeakingChinese` 补测。
 4. **卡片宽度与多语言溢出检查**：涉及卡片文案或布局改动时，用 `--preview --lang=<语言> --shot=<目录>` 跑 8 种语言截图并核对 `overflows.txt` 为空。
 
 ## 常用命令
@@ -45,8 +45,6 @@ Electron 版已经删除，原生版是唯一的版本。
 ```bash
 dotnet build native/GlassWeather.sln -c Release
 dotnet test native/GlassWeather.sln -c Release          # 引擎、配置、调度测试
-node native/tools/golden/make-golden.js                 # Node 参考引擎变化后重新生成对照数据
-npm test                                                # Node 参考引擎的测试（只运行，不修改）
 powershell -ExecutionPolicy Bypass -File native/tools/install.ps1   # 安装并重启（会关掉用户正在用的小组件，先说）
 ```
 

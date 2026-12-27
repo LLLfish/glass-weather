@@ -23,7 +23,7 @@ public sealed class HongKongObservatory(IWeatherHttp http)
         return rows.FirstOrDefault(d => d.Text("place") == Label).Num("value") ?? Median(rows.Select(d => d.Num("value")));
     }
 
-    // hko.js hkoIconToCat. 80 大风 / 81 干燥 / 82 潮湿 / 90–93 炎热 暖 凉 寒冷 are wind, humidity and temperature notes,
+    // 80 大风 / 81 干燥 / 82 潮湿 / 90–93 炎热 暖 凉 寒冷 are wind, humidity and temperature notes,
     // not the sky: no category, so the Observatory has no vote on the weather (2026-12-14)
     public static string? IconToCategory(double? code) => code switch
     {

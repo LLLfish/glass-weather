@@ -12,7 +12,7 @@
     <EmbeddedResource Include="Geo/countries.txt" LogicalName="countries.txt" />
     <EmbeddedResource Include="Alerts/alert-sources.json" LogicalName="alert-sources.json" />
     <EmbeddedResource Include="Text/strings/*.json" Exclude="Text/strings/_*.json" LogicalName="strings.%(Filename).json" />
-    <Content Include="../../../src/core/fusion/priors.json" Link="priors.json"
+    <Content Include="Fusion/priors.json" TargetPath="priors.json"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

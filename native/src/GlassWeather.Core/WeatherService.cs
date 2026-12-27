@@ -259,7 +259,7 @@ public sealed class WeatherService : IDisposable
         }
     }
 
-    // ---- local bias correction (service.js fetchOne, docs/plan-b-local.md section 3): learn at the nearest airport,
+    // ---- local bias correction (docs/plan-b-local.md section 3): learn at the nearest airport,
     // then subtract at this location. Nothing here may make a refresh fail; on any error it is reported and the
     // uncorrected sources are fused.
     private async Task<IReadOnlyList<JsonElement>> CorrectAsync(WeatherLocation loc, IReadOnlyList<JsonElement> used,

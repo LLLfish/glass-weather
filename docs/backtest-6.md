@@ -2,7 +2,7 @@
 
 > 运行时间：2026-11-29。规则在看到结果之前写定：[`tools/backtest6/PREREG.md`](../tools/backtest6/PREREG.md)；脚本：[`tools/backtest6/analyze.py`](../tools/backtest6/analyze.py)。
 > 复现：`PYTHONIOENCODING=utf-8 python tools/backtest6/analyze.py`，只用回测 #2、#3 的缓存，结果写到 `debug/backtest6.json`。
-> 参数和做法已写进 [`priors.json`](../src/core/fusion/priors.json) 和两个引擎。
+> 参数和做法已写进 [`priors.json`](../native/src/GlassWeather.Core/Fusion/priors.json) 和两个引擎。
 
 ## 起因：2026-11-29 检查了运行 9 天的真实数据
 

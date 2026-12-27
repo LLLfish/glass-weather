@@ -4,7 +4,7 @@
 
 > **2026-11-20 更新（[回测 #2](backtest-2.md)）**：实况里观测改为"算一票"（下面第 2 节的反方差公式保留为可选模式，并加了相关系数 ρ = 0.51）；GRAPES 不再计票；预报先做本地偏差订正和本地成绩加权（[plan-b-local.md](plan-b-local.md)）。和风实况在所有地区都按普通一票处理（第 3 节的"大陆按观测"已删除）。
 
-> 参数：[`src/core/fusion/priors.json`](../src/core/fusion/priors.json)（Node 和原生版共用，训练会重新生成这个文件）；公式：[`src/core/fusion/priors.js`](../src/core/fusion/priors.js)；校准脚本：[`tools/calibrate/current_obs.py`](../tools/calibrate/current_obs.py)（`python tools/calibrate/current_obs.py --days 60`，结果写到 `debug/current_obs.json`）。
+> 参数：[`priors.json`](../native/src/GlassWeather.Core/Fusion/priors.json)；公式：[`FusionPriors.cs`](../native/src/GlassWeather.Core/Fusion/FusionPriors.cs)；校准脚本：[`tools/calibrate/current_obs.py`](../tools/calibrate/current_obs.py)（`python tools/calibrate/current_obs.py --days 60`，结果写到 `debug/current_obs.json`）。
 > 这仍然是"测试权重"：正式的分区域权重原计划靠训练得到（全球分区训练，已放弃，见[索引](README.md)末尾）。区别在于，现在每个数字都来自实测数据或物理常数，不再是手写的。
 
 ## 一句话

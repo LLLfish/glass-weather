@@ -41,7 +41,7 @@ public static class WeatherCodes
         >= 95 => "thunder", _ => "overcast"
     };
 
-    // codes.js DETAIL_ORDER / detailFromWmo / detailFromQWeather: finer words under the categories, display only
+    // finer words under the categories, display only
     // (docs/settings-i18n.md 6.1). Each comes with its category from the same code; ordered mild → severe for tie-breaks.
     // windy, smoke, squall, hail, volcanicAsh, tornado (2026-12-14): phenomena some sources name that have no category of
     // their own; each rides on its source's category.
@@ -67,7 +67,7 @@ public static class WeatherCodes
         504 => "floatingDust", 507 => "sandstorm", 508 => "severeSandstorm", _ => null
     };
 
-    // codes.js fromQWeather. 900 热 / 901 冷 are temperature notes: no category (2026-12-14)
+    // 900 热 / 901 冷 are temperature notes: no category (2026-12-14)
     public static string? FromQWeather(double? code, string? text) => code switch
     {
         900 or 901 => null,
@@ -109,7 +109,7 @@ public static class WeatherCodes
     private static readonly string[] WindNames = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
     private static readonly int[] BeaufortThresholds = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118];
 
-    // codes.js dailyCat — daily category of ONE source from its own hourly categories (docs/backtest-4.md section 5):
+    // daily category of ONE source from its own hourly categories (docs/backtest-4.md section 5):
     // any precipitation hour in the local day → the day's most severe precipitation (first one on ties); otherwise the
     // median sky level of the daytime hours 08–18 local (clear 0, few 1, partly 2, overcast 3; fog, haze, dust count as
     // overcast), the clearer middle on an even count; fewer than 9 daytime hours → null (callers fall back). A day used
@@ -140,7 +140,7 @@ public static class WeatherCodes
         CategoryOfHours(hourly.Where(h => h.Epoch("t") is { } t && WeatherJson.LocalDate(t, tzOffset) == date), tzOffset,
             PrecipCall.Value.DailyMinHours, (day, _) => day.Count < 9 ? [] : day);
 
-    // codes.js restOfDayCat: the same rules for the hours that are left of a day (Fusion/Today.cs): amounts count when the
+    // the same rules for the hours that are left of a day (Fusion/Today.cs): amounts count when the
     // same share of the hours has one; the sky is the median of the daytime hours left, in the evening of all hours left.
     public static string? RestOfDayCategory(IReadOnlyCollection<System.Text.Json.JsonElement> hours, int tzOffset) =>
         CategoryOfHours(hours, tzOffset, hours.Count * PrecipCall.Value.DailyMinHours / 24d, (day, all) => day.Count > 0 ? day : all);

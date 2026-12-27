@@ -5,7 +5,7 @@ using static GlassWeather.Core.WeatherJson;
 
 namespace GlassWeather.Core.Fusion;
 
-// ObsWeighting overrides priors current.obsWeighting ('vote' | 'variance') for one call (fuse.js `obsWeighting`).
+// ObsWeighting overrides priors current.obsWeighting ('vote' | 'variance') for one call.
 public sealed record FusionOptions(long Now, int TzOffset = 0, JsonElement UserWeights = default, double? Elevation = null,
     string? ObsWeighting = null);
 
@@ -26,7 +26,7 @@ public sealed class WeatherFusion(FusionPriors priors)
     private const long Minute = 60_000;
     private static readonly JsonElement NullJson = ToJson<object?>(null);
 
-    // physically plausible ranges (fuse.js SANE) and outlier tolerances; also used by BiasCorrection.AddObs
+    // physically plausible ranges and outlier tolerances; also used by BiasCorrection.AddObs
     internal static readonly Dictionary<string, (double Min, double Max, double Tolerance)> Limits = new()
     {
         ["temp"] = (-90, 60, 3), ["feels"] = (-100, 70, 4), ["max"] = (-90, 60, 3), ["min"] = (-90, 60, 3),
@@ -94,7 +94,7 @@ public sealed class WeatherFusion(FusionPriors priors)
         return x == 0 && y == 0 ? null : (Math.Atan2(x, y) * 180 / Math.PI + 360) % 360;
     }
 
-    // fuse.js fuseCategory: wetShare = the weight share that must say precipitation before it is shown (backtest #5:
+    // wetShare = the weight share that must say precipitation before it is shown (backtest #5:
     // 0.5 for hours, 0.7 for days; current conditions keep the untested 0.4). The margin keeps 3 of 6 at exactly 50 %.
     public static string? FuseCategory(IEnumerable<(string? Cat, double W)> items, double wetShare = 0.4)
     {
@@ -105,7 +105,7 @@ public sealed class WeatherFusion(FusionPriors priors)
             .OrderByDescending(g => g.Sum(v => v.W)).ThenByDescending(g => Categories[g.Key].Severity).First().Key;
     }
 
-    // fuse.js fuseDetail: the finer word only when most of the weight that voted for `cat` also gives it; sources
+    // the finer word only when most of the weight that voted for `cat` also gives it; sources
     // without one count as plain, plain wins ties (one source alone never adds 大暴雨), detail ties go to the more severe.
     public static string? FuseDetail(IEnumerable<(string? Cat, string? Detail, double W)> items, string? cat)
     {
@@ -254,7 +254,7 @@ public sealed class WeatherFusion(FusionPriors priors)
             var station = StationKey(obs.Station);
             var duplicates = station == null ? 1 : perStation[station];
             // 'vote' (backtest #2): a measurement counts like one more forecast. 'variance': weighed against the
-            // models' mean (priors.js header). No models: inverse variance alone.
+            // models' mean (FusionPriors). No models: inverse variance alone.
             var w = weighting == "vote" ? priors.DefaultForecastWeight
                 : totalModelWeight > 0 ? totalModelWeight * priors.ObservationToModelRatio(errorField,
                     priors.ModelMeanVariance(errorField, modelFamilies),
@@ -292,7 +292,7 @@ public sealed class WeatherFusion(FusionPriors priors)
         });
 
         var keptWeight = currentSources.Where(s => kept.Contains(s.Id)).Sum(s => Weight(s));
-        // shares per forecast horizon (fuse.js meanShares): the mean share each source really has in the fused temperatures,
+        // shares per forecast horizon: the mean share each source really has in the fused temperatures,
         // with its local skill factor and after outlier rejection: over the next 48 hours, and over the max and min of
         // days 3–7. A source that stops early (regional models after 2–3 days) has 0 in the hours and days it does not reach.
         static Func<Source, double> MeanShares(IEnumerable<(string Field, NumberVote[] Items)> groups)

@@ -45,7 +45,7 @@ public sealed class Metar(IWeatherHttp http)
         };
     }
 
-    // metar.js metarWet: did this report have precipitation at the station? (docs/backtest-3.md section 2) Wet when the
+    // did this report have precipitation at the station? (docs/backtest-3.md section 2) Wet when the
     // present weather has DZ RA SN SG PL GR GS UP with any intensity and SH/TS/FZ descriptor, when a recent-weather
     // group RE.. had precipitation, or when the hourly amount `precip` is above 0 (a trace counts). Not wet: VC..,
     // TS alone, BLSN/DRSN, IC, and anything in the trend (TEMPO/BECMG/NOSIG) or remarks.
@@ -62,7 +62,7 @@ public sealed class Metar(IWeatherHttp http)
         return report.Num("precip") is > 0;
     }
 
-    // metar.js metarToDetail: FC tornado, GR hail (with TS: thunder with hail), VA volcanic ash, FU smoke (not under HZ),
+    // FC tornado, GR hail (with TS: thunder with hail), VA volcanic ash, FU smoke (not under HZ),
     // SQ squall
     public static string? ToDetail(string? weather)
     {

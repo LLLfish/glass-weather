@@ -7,7 +7,7 @@ using static GlassWeather.Core.Providers.ProviderData;
 namespace GlassWeather.Core.Providers;
 
 // Tomorrow.io (free plan): one forecast request gives hourly and daily steps; "now" is read from the hours, so a refresh
-// costs one call (free plan: 500 a day, 25 an hour). Port of src/core/providers/tomorrow.js.
+// costs one call (free plan: 500 a day, 25 an hour).
 public sealed class Tomorrow(IWeatherHttp http)
 {
     public const string Label = "Tomorrow.io";

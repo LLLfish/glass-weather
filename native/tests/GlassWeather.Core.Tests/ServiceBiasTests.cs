@@ -8,7 +8,7 @@ using static GlassWeather.Core.WeatherJson;
 
 namespace GlassWeather.Core.Tests;
 
-// Plan B in the weather service (service.js fetchOne): minutely N/A memory, the local bias correction flow at the nearest
+// Plan B in the weather service : minutely N/A memory, the local bias correction flow at the nearest
 // airport, its size cap and "清除学习数据", and that a failing correction never fails a refresh. No network.
 public sealed class ServiceBiasTests : IDisposable
 {

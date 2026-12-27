@@ -24,7 +24,7 @@ public sealed class BrightSky(IWeatherHttp http)
         }
     };
 
-    // brightsky.js brightskyDetail: wind (on its sky category) and hail (on thunder)
+    // wind (on its sky category) and hail (on thunder)
     public static string? Detail(string? icon, string? condition) =>
         icon == "wind" ? "windy"
         : icon == "hail" || (!IsKnownIcon(icon) && condition?.Trim().ToLowerInvariant() == "hail") ? "hail" : null;

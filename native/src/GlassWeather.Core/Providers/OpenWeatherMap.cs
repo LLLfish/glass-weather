@@ -6,7 +6,7 @@ using static GlassWeather.Core.Providers.ProviderData;
 
 namespace GlassWeather.Core.Providers;
 
-// OpenWeatherMap (free plan): current weather + 5-day / 3-hour forecast. Port of src/core/providers/owm.js.
+// OpenWeatherMap (free plan): current weather + 5-day / 3-hour forecast.
 public sealed class OpenWeatherMap(IWeatherHttp http)
 {
     public const string Label = "OpenWeatherMap";

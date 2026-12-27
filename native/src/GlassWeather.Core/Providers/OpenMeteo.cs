@@ -37,7 +37,7 @@ public sealed class OpenMeteo(IWeatherHttp http)
 
     public static WeatherModel Model(string id) => ModelsById[id];
 
-    // openmeteo.js modelsFor: which models to request for a location; the rest come back as "not applicable" entries
+    // which models to request for a location; the rest come back as "not applicable" entries
     public static ModelSelection Select(Coordinates location)
     {
         var keys = new List<string>();

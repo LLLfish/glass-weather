@@ -80,7 +80,7 @@ public sealed record Units(string Temp, string Wind, string Pressure, string Clo
 
     public double DistanceValue(double km) => Distance == "mi" ? km / 1.609344 : km;
 
-    /// <summary>Beaufort force for km/h (same table as src/core/codes.js beaufort).</summary>
+    /// <summary>Beaufort force for km/h.</summary>
     public static int BeaufortOf(double kmh)
     {
         ReadOnlySpan<double> t = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118];

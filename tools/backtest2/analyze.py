@@ -378,7 +378,7 @@ R['q2'] = q2
 
 # ================================================================ Q1: the observation weight with error correlation
 print('Q1: current conditions, airport B as the observation for airport A')
-PR = json.load(open(os.path.join(ROOT, 'src', 'core', 'fusion', 'priors.json'), encoding='utf-8'))['current']
+PR = json.load(open(os.path.join(ROOT, 'native', 'src', 'GlassWeather.Core', 'Fusion', 'priors.json'), encoding='utf-8'))['current']
 VARM, RHOM = PR['modelError']['temp']['var'], PR['modelError']['temp']['rho']
 S0, CO = PR['obsError']['temp']['s0'], PR['obsError']['temp']['c']
 OPAIRS = [(i, j) for i in range(S) for j in range(S) if i != j and DIST[i, j] <= 60]

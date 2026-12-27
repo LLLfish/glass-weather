@@ -4,7 +4,7 @@ namespace GlassWeather.Core.Text;
 
 /// <summary>
 /// The engine's status messages in the interface language. The engine keeps writing its messages as they are (they are
-/// compared with the Node reference engine and stored in caches); this maps the known ones to string keys when shown.
+/// recorded in the golden tests and stored in caches); this maps the known ones to string keys when shown.
 /// Anything unknown (an exception's own text) is shown as it came.
 /// </summary>
 public static class EngineText
