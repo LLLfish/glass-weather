@@ -71,7 +71,7 @@ def main():
     look = lambda lat, lon: codes[grid[int((lat + 90) / STEP), int((lon + 180) / STEP)] - 1] if grid[int((lat + 90) / STEP), int((lon + 180) / STEP)] else None
     print('small parts', len(small))
     print('size', os.path.getsize(OUT), 'countries', len(codes))
-    for name, lat, lon in [('Urumqi', 43.86, 87.52), ('Zhuhai', 22.25, 113.53), ('Macao', 22.19, 113.54), ('HK', 22.30, 114.17),
+    for name, lat, lon in [('Urumqi', 43.83, 87.62), ('Zhuhai', 22.27, 113.58), ('Macao', 22.19, 113.54), ('HK', 22.30, 114.17),
                            ('Berlin', 52.52, 13.40), ('Toronto', 43.65, -79.38), ('Moscow', 55.75, 37.62), ('Vatican', 41.904, 12.453),
                            ('Singapore', 1.35, 103.82), ('Male', 4.175, 73.51), ('Philipsburg', 18.03, -63.05), ('Funafuti', -8.52, 179.2), ('Honolulu', 21.31, -157.86), ('San Juan', 18.47, -66.11)]:
         print(' ', name, look(lat, lon))

@@ -40,7 +40,7 @@
    - 开发和测试一律加 `--profile=<临时目录>`，不碰真实配置，不改快捷方式、开机自启和全局热键。
 3. **会动鼠标或弹出窗口的测试**（模拟输入、Win+D、显示桌面）：
    - 运行前必须先告诉用户；
-   - 用户在全屏程序或游戏里时不跑（本机用户经常开着英雄联盟）；
+   - 用户在全屏程序或游戏里时不跑；
    - 每次按下鼠标前，都要确认光标下面确实是被测窗口。
 4. **DeepSeek Harness（dsh）**：不要在仓库里用 `--permission-mode workspace-write` 运行。它会给目录打上低完整性标签，导致仓库里的所有 exe 崩溃。要委托它干活，就在仓库外的副本里做。
 5. **提交**：只提交 `native/` 下自己改的文件。工作区里可能有别的会话未提交的改动（比如 `docs/*`、`src/core/*`），不要动，也不要 stash、reset 或切换分支。
@@ -81,7 +81,7 @@ native/
 
 ## 3. 原型已经证明的结论（`native/spikes/GlassSpike/`）
 
-测试环境：RTX 4070 SUPER，2560×1440@279Hz，Windows 25H2，UAC 关闭（explorer 以高完整性运行）。
+测试环境：独立显卡，2560×1440 高刷新率显示器，Windows 11 25H2。
 
 | 结论 | 证据 |
 |---|---|
@@ -94,8 +94,8 @@ native/
 
 **原型阶段踩到的坑**（正式代码必须照此处理）：
 1. **带 `WS_EX_NOACTIVATE` 的窗口，`DefWindowProc` 收到 `WM_NCLBUTTONDOWN(HTCAPTION)` 不会进入移动循环。** 要自己处理：`WM_NCLBUTTONDOWN` → 调用 `DefWindowProc(hwnd, WM_SYSCOMMAND, SC_MOVE|HTCAPTION, lParam)`。
-2. **显示器是 279Hz 时，Desktop Duplication 每次刷新都会给一帧。** 必须限制取帧频率（默认 60，高精度等待计时器），中间的脏矩形 DXGI 会自动累积。
-3. **`SetWindowPos` 插到别的进程窗口之后，会失败并返回错误 5**（本机 UAC 关闭；任务栏在另一个 z-order band）。所以只用 `HWND_BOTTOM` / `HWND_TOP` / `HWND_TOPMOST` / `HWND_NOTOPMOST`。
+2. **显示器刷新率很高时，Desktop Duplication 每次刷新都会给一帧。** 必须限制取帧频率（默认 60，高精度等待计时器），中间的脏矩形 DXGI 会自动累积。
+3. **`SetWindowPos` 插到别的进程窗口之后，会失败并返回错误 5**（在关闭 UAC 的系统上测到；任务栏在另一个 z-order band）。所以只用 `HWND_BOTTOM` / `HWND_TOP` / `HWND_TOPMOST` / `HWND_NOTOPMOST`。
 4. **25H2 上 Win+D 之后，前台窗口是 `ForegroundStaging` / `XamlExplorerHostIslandWindow`**，不是 Progman/WorkerW。判断"桌面正在显示"要看 z 序：从上往下，跳过隐藏、cloaked、置顶和自己的窗口，第一个碰到的是 Progman 就说明桌面正在显示。
 5. **不要用 CS_DBLCLKS**，否则快速的第二次点击会变成双击。右键要自己处理 `WM_NCRBUTTONDOWN`/`UP`，否则会弹出系统菜单。
 6. **弹出菜单需要一个能成为前台的 owner 窗口**（小组件本身不激活）：用一个隐藏的 owner 窗口，先 `SetForegroundWindow(owner)`，再 `TrackPopupMenuEx`，最后 `PostMessage(owner, WM_NULL)`。
