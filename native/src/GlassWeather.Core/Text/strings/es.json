@@ -1,5 +1,5 @@
 {
-  "about.capture": "El widget no aparece en las capturas de pantalla ni al compartir pantalla.",
+  "about.capture": "De forma predeterminada, el widget no aparece en las capturas de pantalla ni al compartir pantalla.",
   "about.crash": "Último cierre inesperado",
   "about.crash.question": "¿Qué estaba haciendo antes del cierre?",
   "about.crash.report": "Informar",
@@ -205,6 +205,9 @@
   "err.timeout": "Tiempo de espera agotado",
   "err.tooLarge": "Respuesta demasiado grande",
   "err.unreachable": "Sin conexión",
+  "gen.autoAvoid": "Ocultar durante la grabación de NVIDIA",
+  "gen.autoAvoid.guide": "Primero activa el acceso al servidor MCP en NVIDIA App → Configuración → Funciones → Agentes de IA y conexiones de aplicaciones (Permitir que los agentes de IA controlen NVIDIA App) y deja activado el Overlay en el juego. La tarjeta se oculta automáticamente mientras esté activado Instant Replay o Highlights.",
+  "gen.autoAvoid.hint": "Visible en capturas mientras esté activo",
   "gen.autostart": "Iniciar con Windows",
   "gen.clickThrough": "Clics a través",
   "gen.clickThrough.onlyTop": "Solo si está siempre visible",

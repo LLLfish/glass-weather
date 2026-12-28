@@ -297,7 +297,7 @@ native/
 
 ### 6.2 代码要求
 
-- 小组件进程里**不允许**：WPF、WinForms、WebView、任何"每隔 N 毫秒检查一下"的循环。第 4.3 节的 10ms 穿透定时器和第 4.4 节的 1 s 层级兜底，是仅有的两个例外；第 4.4 节由事件触发、有次数上限的短时复查（30 ms × 25 次）不算常驻轮询。
+- 小组件进程里**不允许**：WPF、WinForms、WebView、任何"每隔 N 毫秒检查一下"的循环。第 4.3 节的 10ms 穿透定时器、第 4.4 节的 1 s 层级兜底，以及开启「NVIDIA 录制时自动隐藏」期间的事件驱动监视（NVIDIA Overlay 设置文件 / 配置变化）和每 15 秒一次的 MCP 心跳校验，是仅有的三个例外；第 4.4 节由事件触发、有次数上限的短时复查（30 ms × 25 次）不算常驻轮询。
 - UI 线程上任何一次处理都不能超过 8 ms。网络、文件 IO 和引擎计算都放到后台。
 - 所有 COM 和 D3D 对象都要释放；设备丢失后要能重建。
 - 新增 NuGet 依赖要在变更记录里说明理由。现在允许的：Vortice.*、xUnit、Microsoft.Windows.CsWin32（如果要用的话）。
@@ -438,3 +438,4 @@ Node 参考引擎已按 [plan-b-local.md](../docs/plan-b-local.md) 和 [backtest
 | 2026-12-23 | Claude | 逐小时和 7 日预报的图标只看投票，去掉「概率 ≥ 20 % 就画雨雪」（`ForecastIcon`），取代 2026-11-22 的规则；概率仍从 20 % 起显示数字；版本 0.4.1 | 用户决定：不靠调门槛。2026-12-07 至 22 日、79 个机场的重放：逐小时有没有雨雪的正确率 86.7 % → 90.5 %，误报 13626 → 7808，漏报 1852 → 3210（docs/backtest-11.md C） |
 | 2026-12-23 | Claude | 天气预警可以点开发布页面（`AlertService.PageOf`，`WeatherAlert.Web`，`alert-sources.json` 的 `page`）；预警区块悬停压下、点击有波纹（`CardState.Press` / `Ripple`，`Glass.hlsl` 的 `Pressed`，`CardPainter.DrawPressed`）；鼠标离开时若卡片已被别的窗口盖住，清除悬停状态 | 用户要求。规则见 docs/alerts.md 和 design/foundations.md 1.2。静止时画面与 0.4.1 逐像素一致；真实鼠标 15 项通过。版本 0.4.2 |
 | 2026-12-28 | Claude | 删除 Node 参考引擎（`src/core/`、`test/`、`package.json`、`tools/fuse-cli.js`、`native/tools/golden/`），以后引擎只改 C#。`priors.json` 移到 `Core/Fusion/`，数据源样本移到 `native/tests/fixtures/`；对照数据保留，改由 `GoldenTests.UpdateGolden` 更新；补 `ProviderRequestTests`（Node 端 `providers-net` 的 3 项） | 用户决定：移植早已完成，每次改引擎要写两遍。算法没有改动，对照数据的 77 组结果不变。C# 389/389 |
+| 2026-12-29 | DeepSeek Harness | NVIDIA 录制时自动隐藏（只做自动模式，用户定）：配置 `nvidiaAutoAvoid`；通用 → 小组件增加开关、启用期间可被捕获的说明和开启 NVIDIA MCP 的引导（8 种语言）。小组件优先读取 NVIDIA Overlay 立即更新的 `ShareSettings.json`（`video.irEnabled` / `globalhighlights.enabled`）并由文件变化事件唤醒；NVIDIA App 本地 MCP 的只读 `nvapp_overlay_get_status` 用于首次开启、每次本地变化后的确认及每 15 秒心跳，遇到 JSON-RPC -32029 时按 `data.retryAfter` 冷却，不再高频轮询；`instantReplayEnabled` 或 `highlightsEnabled` 任一为真就隐藏，二者都明确为假才恢复，字段缺失或 MCP 不可达时保持原状态。自动模式启用期间 `WDA` 始终关闭，改用 `WCA_EXCLUDED_FROM_DDA` 只把自己排除出自己的 DXGI 桌面采集，防止玻璃采到自己；设置修改即时生效，手动隐藏偏好与自动隐藏分开。§6.2 的常驻轮询例外加这一项 | 用户确认自动模式的定义是自动隐藏/最小化卡片，并要求启用期间始终关闭 WDA、状态恢复后显示。引导文字为多行，是用户要求明确说明开启方法的例外；`about.capture` 改为「默认」并在 README 写明例外 | 验证：`dotnet build native/GlassWeather.sln -c Release` 0 警告 0 错误；`dotnet test ... --no-build` **402/402**（含新增 13 项 MCP/闩锁/Overlay 设置文件测试）；隔离实例实测开启后当前 `highlightsEnabled=true` 时可见=false、WDA=0x0、WCA=1，关闭设置后可见=true、WDA=0x11、WCA=0，再开启后再次隐藏；新版启动日志显示本地设置判定（17:41:29.234）与 MCP 确认（17:41:29.330）相隔 96ms。实测原每 500ms 轮询会触达限流（`-32029`，约 15 次/分钟，返回 retryAfter）；现本地事件即时判定，MCP 仅低频确认。`settings-shot` 通用页 8 种语言截图核对无截断。未启动真实 NVIDIA 录制，WCA 是否会被 NVIDIA 当成受保护内容仍需真机录一次确认 |

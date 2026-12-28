@@ -4,6 +4,12 @@
 >
 > 2026-12-23 以前的变动在 [foundations.md](foundations.md) 第 5 节、[typography.md](typography.md) 第 10 节和 `native/HANDOVER.md` 的变更记录里，不再往那边加。
 
+## 2026-12-29 NVIDIA 录制时自动隐藏（通用 → 小组件）
+
+- **改了什么**：通用页「小组件」末尾增加「NVIDIA 录制时自动隐藏」开关，说明一行「启用期间可被截图和录屏」。开启后，开关下面展开一段可换行的引导：先在 NVIDIA App 的设置 → 功能 → AI 代理与应用程序连接中允许 AI 代理控制 NVIDIA App，并保持游戏内叠加开启；说明即时回放或高亮开启期间卡片会自动隐藏。文案在 `gen.autoAvoid`、`gen.autoAvoid.hint`、`gen.autoAvoid.guide`，关于页的捕获说明同步加上「默认」。
+- **为什么**：用户决定只做自动模式；启用期间始终关闭 WDA，NVIDIA MCP 返回 `instantReplayEnabled` 或 `highlightsEnabled` 为真时隐藏卡片，两个都明确为假后恢复。引导是多行文字，是用户要求开启方法必须有明确指引的例外，不改变其他设置的「一行短说明」规则。
+- **核对**：临时配置下用 `settings-shot` 生成通用页 8 种语言截图（860 px 宽），中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español 均显示开关、代价说明和完整引导，无截断；页面高度随引导增加，仍由设置窗口滚动。
+
 ## 2026-12-23 天气预警变成可以点的按钮（0.4.2）
 
 - **改了什么**：点一条预警，在浏览器里打开它的发布页面。鼠标移上去，板块微微压进玻璃；按住压得更深；点击时从点击处荡开一圈波纹。规则见 [foundations.md](foundations.md) 1.2。
