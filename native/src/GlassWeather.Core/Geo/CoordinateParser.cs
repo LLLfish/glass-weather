@@ -80,6 +80,7 @@ public static partial class CoordinateParser
         var b = Angle(parts[1]);
         if (a.Error != null) return (null, "第一个值" + a.Error);
         if (b.Error != null) return (null, "第二个值" + b.Error);
+        if (a.Axis != null && a.Axis == b.Axis) return (null, "应该是两个数值：纬度, 经度");
         if (a.Axis == CoordinateAxis.Longitude || b.Axis == CoordinateAxis.Latitude) (a, b) = (b, a);
         if (Math.Abs(a.Value!.Value) > 90) return (null, "纬度超出 ±90，是不是经纬度写反了？");
         if (Math.Abs(b.Value!.Value) > 180) return (null, "经度超出 ±180");

@@ -17,6 +17,8 @@ public sealed class CoordinateTests
     [InlineData("-12.3; -45.6", -12.3, -45.6)]
     [InlineData("S12 W45", -12, -45)]
     [InlineData("45W, 12N", 12, -45)]
+    [InlineData("12N, 34", 12, 34)]
+    [InlineData("34E, 12", 12, 34)]
     [InlineData("90, 180", 90, 180)]
     public void ValidPairs(string input, double lat, double lon)
     {
@@ -30,6 +32,8 @@ public sealed class CoordinateTests
     [InlineData("")]
     [InlineData("1 2 3")]
     [InlineData("1, 2, 3")]
+    [InlineData("12N, 34N")]
+    [InlineData("12E 34W")]
     [InlineData("91, 113")]
     [InlineData("42, 181")]
     [InlineData("23°60′N, 113E")]
