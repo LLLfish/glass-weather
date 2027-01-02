@@ -1,9 +1,4 @@
 {
-  "about.capture": {
-    "where": "Settings -> About page",
-    "zh": "默认不会出现在截图和屏幕共享里。",
-    "en": "By default, the widget doesn't appear in screenshots or screen sharing."
-  },
   "about.crash": {
     "where": "Settings -> About page, row shown after the program crashed",
     "zh": "上次意外退出",
@@ -1215,21 +1210,6 @@
     "where": "Settings -> Error banners & source tooltips (mapped by EngineText)",
     "zh": "暂时无法连接",
     "en": "Can't connect"
-  },
-  "gen.autoAvoid": {
-    "where": "Settings -> General page",
-    "zh": "NVIDIA 录制时自动隐藏",
-    "en": "Hide while NVIDIA records"
-  },
-  "gen.autoAvoid.guide": {
-    "where": "Settings -> General page, shown under the switch while it is on",
-    "zh": "先在 NVIDIA App → 设置 → 功能 → AI 代理与应用程序连接中开启 MCP 服务访问（允许 AI 代理控制 NVIDIA App），并保持游戏内叠加开启。即时回放或高亮开启期间，卡片会自动隐藏。",
-    "en": "First turn on MCP server access in NVIDIA App → Settings → Features → AI Agents and App Connections (Allow AI agents to control NVIDIA App), and keep In-Game Overlay on. The card is hidden automatically while Instant Replay or Highlights is on."
-  },
-  "gen.autoAvoid.hint": {
-    "where": "Settings -> General page, under the auto-hide switch",
-    "zh": "启用期间可被截图和录屏",
-    "en": "Visible to captures while on"
   },
   "gen.autostart": {
     "where": "Settings -> General page",

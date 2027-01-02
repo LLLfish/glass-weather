@@ -47,7 +47,6 @@ internal sealed class WidgetWindow : IDisposable
     private float scale = 1;
     private Layer layer;
     private bool locked, clickThrough, passThrough, lifted, settingZ, hidden = true, suspended;
-    private bool userHidden = true, autoAvoidHidden, nvidiaAutoAvoid;
     private Hotkey? hotkey;
     private bool reserveExpanded;
     // Where the window's top was before opening moved the card up, to go back to when it closes; null once the user has
@@ -97,9 +96,10 @@ internal sealed class WidgetWindow : IDisposable
             WidgetClass, "Glass Weather", WS_POPUP, 0, 0, (int)CardState.WinW, (int)WindowHeight, 0, 0, inst, 0);
         if (Hwnd == 0) throw new InvalidOperationException($"CreateWindowEx failed ({Marshal.GetLastWin32Error()}).");
         SetLayeredWindowAttributes(Hwnd, 0, 255, LWA_ALPHA);
-        // GW_DEBUG_NO_EXCLUDE=1 (debug only): keep the window visible to screenshots so the real glass can be compared
-        // with the Electron version. The glass then also samples itself, so never use it for daily runs.
-        ApplyCapturePolicy();
+        // The glass must not sample itself. Left out of desktop duplication only, the card still shows in screenshots and
+        // recordings. The attribute is undocumented: where Windows refuses it, leave the card out of every capture
+        // (NVIDIA App then refuses to record the desktop).
+        if (!ExcludeFromDesktopDuplication(Hwnd)) SetWindowDisplayAffinity(Hwnd, WDA_EXCLUDEFROMCAPTURE);
         scale = Math.Max(96, GetDpiForWindow(Hwnd)) / 96f;
 
         if (options.Shots == null)
@@ -246,7 +246,6 @@ internal sealed class WidgetWindow : IDisposable
         layer = WidgetOptions.ReadLayer(config.Text("layer"));
         locked = config.Flag("positionLocked");
         clickThrough = config.Flag("clickThrough");
-        nvidiaAutoAvoid = config.Flag("nvidiaAutoAvoid");
         hotkey = Hotkey.From(config.Text("hotkey"));
         Volatile.Write(ref style, GlassStyle.FromConfig(config.Get("glass")));
         return language || unitsChanged;
@@ -264,11 +263,9 @@ internal sealed class WidgetWindow : IDisposable
     {
         var oldLayer = layer;
         var oldHotkey = hotkey;
-        var oldNvidiaAutoAvoid = nvidiaAutoAvoid;
         if (ReadSettings(config)) SetLocations(locations);
         if (layer != oldLayer && IsVisible) ApplyLayer();
         if (hotkey != oldHotkey) ApplyHotkey();
-        if (nvidiaAutoAvoid != oldNvidiaAutoAvoid) ApplyCapturePolicy();
         UpdatePassThrough();
         wake();
     }
@@ -310,45 +307,9 @@ internal sealed class WidgetWindow : IDisposable
         Persist?.Invoke(WeatherJson.ToJson(new { clickThrough = value }));
     }
 
-    private bool UserWantsVisible => !Volatile.Read(ref userHidden);
-
-    // While NVIDIA auto-avoid is active, WDA stays off. WCA_EXCLUDED_FROM_DDA is the narrower replacement that only
-    // keeps the widget out of Glass Weather's own desktop capture, so the glass cannot sample itself.
-    private void ApplyCapturePolicy()
-    {
-        if (Environment.GetEnvironmentVariable("GW_DEBUG_NO_EXCLUDE") == "1") return;
-        if (nvidiaAutoAvoid)
-        {
-            if (ExcludeFromDesktopDuplication(Hwnd, true))
-                SetWindowDisplayAffinity(Hwnd, WDA_NONE);
-            else
-                SetWindowDisplayAffinity(Hwnd, WDA_EXCLUDEFROMCAPTURE);   // never let the glass capture itself
-        }
-        else
-        {
-            SetWindowDisplayAffinity(Hwnd, WDA_EXCLUDEFROMCAPTURE);
-            ExcludeFromDesktopDuplication(Hwnd, false);
-        }
-    }
-
     public void SetVisible(bool visible)
     {
-        if (options.Shots != null) return;
-        Volatile.Write(ref userHidden, !visible);
-        UpdateShownState();
-    }
-
-    public void SetAutoAvoidHidden(bool hiddenByNvidia) => Dispatch(() =>
-    {
-        Volatile.Write(ref autoAvoidHidden, hiddenByNvidia);
-        UpdateShownState();
-    });
-
-    private void UpdateShownState()
-    {
-        if (options.Shots != null) return;
-        bool visible = !Volatile.Read(ref userHidden) && !Volatile.Read(ref autoAvoidHidden);
-        if (visible == IsVisible) return;
+        if (options.Shots != null || visible == IsVisible) return;
         Volatile.Write(ref hidden, !visible);
         ShowWindow(Hwnd, visible ? 4 : 0);
         if (visible)
@@ -617,12 +578,12 @@ internal sealed class WidgetWindow : IDisposable
                 while (actions.TryDequeue(out var action)) action();
                 return 0;
             case TrayMessage:
-                if ((uint)lp == WM_LBUTTONUP) SetVisible(!UserWantsVisible);
+                if ((uint)lp == WM_LBUTTONUP) SetVisible(!IsVisible);
                 else if ((uint)lp == WM_RBUTTONUP) ShowMenu(true);
                 else if ((uint)lp == NIN_BALLOONUSERCLICK && balloon is BalloonKind.Update or BalloonKind.Crash) OpenUpdate?.Invoke();
                 else if ((uint)lp == NIN_BALLOONUSERCLICK && balloon == BalloonKind.Weather) Peek();
                 return 0;
-            case WmHotkey: SetVisible(!UserWantsVisible); return 0;
+            case WmHotkey: SetVisible(!IsVisible); return 0;
             case WM_MOUSEACTIVATE: return MA_NOACTIVATE;
             case WM_NCHITTEST:
             {
@@ -976,7 +937,7 @@ internal sealed class WidgetWindow : IDisposable
         var items = fromTray
             ? new List<MenuItem>
             {
-                new(6, UserWantsVisible ? Tr.T("menu.hide") : Tr.T("menu.show"), UserWantsVisible ? "" : "", Hint: hotkey?.Label),
+                new(6, IsVisible ? Tr.T("menu.hide") : Tr.T("menu.show"), IsVisible ? "" : "", Hint: hotkey?.Label),
                 new(1, Tr.T("menu.refresh"), ""),
                 MenuItem.Line,
                 new(2, Tr.T("menu.lockPosition"), "", locked),
@@ -1010,7 +971,7 @@ internal sealed class WidgetWindow : IDisposable
             case 3: SetClickThrough(!clickThrough); break;
             case 4: ResetPosition(); break;
             case 5: OpenSettings?.Invoke(); break;
-            case 6: SetVisible(!UserWantsVisible); break;
+            case 6: SetVisible(!IsVisible); break;
             case 7: Close(); break;
             case 8:
                 var on = !Autostart.Enabled(options);
@@ -1076,7 +1037,6 @@ internal sealed class WidgetWindow : IDisposable
 
     private void Peek()
     {
-        if (Volatile.Read(ref autoAvoidHidden)) return;
         SetVisible(true);
         if (HomeIndex is >= 0 and var home && home != view.Page.Selected) SelectCity(home);
         peekOpened |= !state.Expanded;

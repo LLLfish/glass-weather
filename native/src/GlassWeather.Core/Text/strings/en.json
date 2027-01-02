@@ -1,5 +1,4 @@
 {
-  "about.capture": "By default, the widget doesn't appear in screenshots or screen sharing.",
   "about.crash": "Last crash",
   "about.crash.question": "What were you doing before the crash?",
   "about.crash.report": "Report",
@@ -205,9 +204,6 @@
   "err.timeout": "Timed out",
   "err.tooLarge": "Response too large",
   "err.unreachable": "Can't connect",
-  "gen.autoAvoid": "Hide while NVIDIA records",
-  "gen.autoAvoid.guide": "First turn on MCP server access in NVIDIA App → Settings → Features → AI Agents and App Connections (Allow AI agents to control NVIDIA App), and keep In-Game Overlay on. The card is hidden automatically while Instant Replay or Highlights is on.",
-  "gen.autoAvoid.hint": "Visible to captures while on",
   "gen.autostart": "Start with Windows",
   "gen.clickThrough": "Click-through",
   "gen.clickThrough.onlyTop": "Only when always on top",

@@ -1,5 +1,4 @@
 {
-  "about.capture": "기본적으로 위젯은 스크린샷이나 화면 공유에 표시되지 않습니다.",
   "about.crash": "지난번 비정상 종료",
   "about.crash.question": "비정상 종료 직전에 무엇을 하고 있었나요?",
   "about.crash.report": "보고",
@@ -205,9 +204,6 @@
   "err.timeout": "시간 초과",
   "err.tooLarge": "응답이 너무 큼",
   "err.unreachable": "연결할 수 없음",
-  "gen.autoAvoid": "NVIDIA 녹화 중 자동 숨기기",
-  "gen.autoAvoid.guide": "먼저 NVIDIA App → 설정 → 기능 → AI 에이전트 및 앱 연결에서 MCP 서버 액세스(AI 에이전트의 NVIDIA App 제어 허용)를 켜고 게임 내 오버레이를 켜 두세요. 인스턴트 리플레이 또는 하이라이트가 켜져 있는 동안 카드는 자동으로 숨겨집니다.",
-  "gen.autoAvoid.hint": "사용 중 캡처에 표시됨",
   "gen.autostart": "Windows 시작 시 실행",
   "gen.clickThrough": "마우스 클릭 통과",
   "gen.clickThrough.onlyTop": "항상 위일 때만",

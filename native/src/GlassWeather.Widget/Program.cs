@@ -161,8 +161,6 @@ internal static class Program
         GraphicsHost? graphics = null;
         using var window = new WidgetWindow(options, card, () => graphics?.Wake(), settings);
         using var host = new GraphicsHost(window, card, options, s => SafeLog(log, s), ex => failure = ex);
-        using var nvidiaAutoAvoid = preview != null || options.Shots != null ? null :
-            new NvidiaAutoAvoid(window, s => SafeLog(log, s));
         graphics = host;
         window.SetLocations(preview?.State() ?? weather?.State() ?? CachedLocations(config),
             (int)(settings.Num("cityIndex") ?? 0), preview?.Time);
@@ -270,7 +268,6 @@ internal static class Program
             if (preview != null || options.Shots != null) return;
             var data = config.Data;
             window.ApplyConfig(data);
-            nvidiaAutoAvoid?.Configure(data.Flag("nvidiaAutoAvoid"));
             if (weather != null)
             {
                 var changedLocations = Different("locations", "homeId");
@@ -323,7 +320,6 @@ internal static class Program
         }, s => SafeLog(log, s));
 
         window.Initialize(config.ReadPosition((int)MathF.Round(window.Scale * 96)));
-        nvidiaAutoAvoid?.Configure(config.Data.Flag("nvidiaAutoAvoid"));
         if (options.Shots == null)
         {
             window.ApplyCommands(options, requestShow: false);

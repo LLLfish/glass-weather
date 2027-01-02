@@ -1,5 +1,4 @@
 {
-  "about.capture": "默认不会出现在截图和屏幕共享里。",
   "about.crash": "上次意外退出",
   "about.crash.question": "崩溃前你在做什么？",
   "about.crash.report": "反馈",
@@ -205,9 +204,6 @@
   "err.timeout": "请求超时",
   "err.tooLarge": "数据过大",
   "err.unreachable": "暂时无法连接",
-  "gen.autoAvoid": "NVIDIA 录制时自动隐藏",
-  "gen.autoAvoid.guide": "先在 NVIDIA App → 设置 → 功能 → AI 代理与应用程序连接中开启 MCP 服务访问（允许 AI 代理控制 NVIDIA App），并保持游戏内叠加开启。即时回放或高亮开启期间，卡片会自动隐藏。",
-  "gen.autoAvoid.hint": "启用期间可被截图和录屏",
   "gen.autostart": "开机自启",
   "gen.clickThrough": "鼠标穿透",
   "gen.clickThrough.onlyTop": "仅置顶时可用",

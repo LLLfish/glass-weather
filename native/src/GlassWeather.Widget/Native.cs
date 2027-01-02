@@ -51,7 +51,7 @@ internal static unsafe class Native
         SWP_SHOWWINDOW = 0x40, SWP_NOOWNERZORDER = 0x200, SWP_NOSENDCHANGING = 0x400;
     public const uint TME_LEAVE = 0x2, TME_NONCLIENT = 0x10;
     public const uint LWA_ALPHA = 0x2;
-    public const uint WDA_NONE = 0, WDA_EXCLUDEFROMCAPTURE = 0x11;
+    public const uint WDA_EXCLUDEFROMCAPTURE = 0x11;
     public const int WCA_EXCLUDED_FROM_DDA = 24;
     public const uint MONITOR_DEFAULTTONEAREST = 2;
     public const uint EVENT_SYSTEM_FOREGROUND = 0x3, WINEVENT_OUTOFCONTEXT = 0, WINEVENT_SKIPOWNPROCESS = 2;
@@ -77,8 +77,7 @@ internal static unsafe class Native
     [DllImport("user32")] public static extern int SetWindowLong(nint hwnd, int idx, int value);
     [DllImport("user32")] public static extern bool SetLayeredWindowAttributes(nint hwnd, uint key, byte alpha, uint flags);
     [DllImport("user32")] public static extern bool SetWindowDisplayAffinity(nint hwnd, uint affinity);
-    [DllImport("user32", SetLastError = true)]
-    private static extern bool SetWindowCompositionAttribute(nint hwnd, ref WINDOWCOMPOSITIONATTRIBDATA data);
+    [DllImport("user32")] private static extern bool SetWindowCompositionAttribute(nint hwnd, ref WINDOWCOMPOSITIONATTRIBDATA data);
     [DllImport("user32")] public static extern uint GetDpiForWindow(nint hwnd);
     [DllImport("user32")] public static extern bool GetCursorPos(out POINT p);
     [DllImport("user32")] public static extern bool IsWindowVisible(nint hwnd);
@@ -105,15 +104,10 @@ internal static unsafe class Native
     [DllImport("kernel32")] public static extern bool CloseHandle(nint handle);
     [DllImport("dwmapi")] public static extern int DwmSetWindowAttribute(nint hwnd, int attr, int* value, int size);
 
-    // WDA_EXCLUDEFROMCAPTURE is what NVIDIA's desktop recorder treats as protected content. In the auto-hide mode
-    // WDA must stay off, so the glass only hides itself from our own DXGI capture through this DDA-only attribute.
-    public static unsafe bool ExcludeFromDesktopDuplication(nint hwnd, bool exclude)
+    public static bool ExcludeFromDesktopDuplication(nint hwnd)
     {
-        int value = exclude ? 1 : 0;
-        var data = new WINDOWCOMPOSITIONATTRIBDATA
-        {
-            Attrib = WCA_EXCLUDED_FROM_DDA, Data = (nint)(&value), Size = (nuint)sizeof(int),
-        };
+        int on = 1;
+        var data = new WINDOWCOMPOSITIONATTRIBDATA { Attrib = WCA_EXCLUDED_FROM_DDA, Data = (nint)(&on), Size = sizeof(int) };
         return SetWindowCompositionAttribute(hwnd, ref data);
     }
 

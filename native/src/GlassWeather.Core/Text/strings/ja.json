@@ -1,5 +1,4 @@
 {
-  "about.capture": "既定では、ウィジェットはスクリーンショットや画面共有に映りません。",
   "about.crash": "前回の異常終了",
   "about.crash.question": "異常終了の直前に何をしていましたか？",
   "about.crash.report": "報告",
@@ -205,9 +204,6 @@
   "err.timeout": "タイムアウト",
   "err.tooLarge": "応答が大きすぎます",
   "err.unreachable": "接続できません",
-  "gen.autoAvoid": "NVIDIA の録画中は自動で隠す",
-  "gen.autoAvoid.guide": "先に NVIDIA App の「設定 → 機能 → AI エージェントとアプリの接続」で MCP サーバーへのアクセスをオンにし（AI エージェントによる NVIDIA App の操作を許可）、ゲーム内オーバーレイをオンにしておきます。インスタント リプレイまたはハイライトがオンの間、カードは自動的に隠れます。",
-  "gen.autoAvoid.hint": "オン中はキャプチャに映ります",
   "gen.autostart": "Windows と同時に起動",
   "gen.clickThrough": "クリックを透過",
   "gen.clickThrough.onlyTop": "最前面のときのみ",

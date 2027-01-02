@@ -1,5 +1,4 @@
 {
-  "about.capture": "Standardmäßig erscheint das Widget nicht in Screenshots oder bei der Bildschirmfreigabe.",
   "about.crash": "Letzter Absturz",
   "about.crash.question": "Was haben Sie kurz vor dem Absturz gemacht?",
   "about.crash.report": "Melden",
@@ -205,9 +204,6 @@
   "err.timeout": "Zeitüberschreitung",
   "err.tooLarge": "Antwort zu groß",
   "err.unreachable": "Keine Verbindung",
-  "gen.autoAvoid": "Bei NVIDIA-Aufnahme automatisch ausblenden",
-  "gen.autoAvoid.guide": "Zuerst in NVIDIA App → Einstellungen → Funktionen → KI-Agenten und App-Verbindungen den MCP-Serverzugriff aktivieren (KI-Agenten dürfen NVIDIA App steuern) und das In-Game-Overlay eingeschaltet lassen. Solange Instant Replay oder Highlights aktiviert sind, wird die Karte automatisch ausgeblendet.",
-  "gen.autoAvoid.hint": "In Aufnahmen sichtbar, solange aktiv",
   "gen.autostart": "Mit Windows starten",
   "gen.clickThrough": "Klicks durchlassen",
   "gen.clickThrough.onlyTop": "Nur bei immer im Vordergrund",
